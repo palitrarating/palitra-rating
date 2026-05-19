@@ -11,12 +11,12 @@ const BodySchema = z.object({
   newPassword: z.string().min(6),
 });
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiRole(["admin"]);
   if (!auth) return unauthorizedJson();
   if (auth === "forbidden") return forbiddenJson();
 
-  const userId = params.id;
+  const { id: userId } = await params;
 
   const json = await req.json().catch(() => null);
   const parsed = BodySchema.safeParse(json);

@@ -314,16 +314,16 @@ export default function AppClient({ userName }: { userName: string }) {
     : [];
 
   return (
-    <div className="min-h-screen bg-zinc-50 p-6 md:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="min-h-screen bg-zinc-50 px-3 py-4 sm:px-4 sm:py-6 md:p-8">
+      <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6">
+        <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-zinc-900">Привет, {userName}</h1>
               <p className="mt-1 text-sm text-zinc-500">Отзывы на тебя, рейтинг сотрудников и список пользователей</p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={openFeedbackModal}
@@ -333,7 +333,7 @@ export default function AppClient({ userName }: { userName: string }) {
               </button>
               <Link
                 href="/app/profile"
-                className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-center text-sm font-medium text-zinc-800 hover:bg-zinc-50"
               >
                 Личный кабинет
               </Link>
@@ -376,9 +376,9 @@ export default function AppClient({ userName }: { userName: string }) {
         </div>
 
         {feedbackModalOpen ? (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 md:items-center">
-            <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
-              <div className="flex items-start justify-between gap-3">
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4">
+            <div className="max-h-[calc(100vh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:max-h-[calc(100vh-2rem)] sm:p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="text-lg font-semibold text-zinc-900">Оставить отзыв</div>
                   <div className="mt-1 text-sm text-zinc-500">Выбери получателя</div>
@@ -386,7 +386,7 @@ export default function AppClient({ userName }: { userName: string }) {
                 <button
                   type="button"
                   onClick={() => setFeedbackModalOpen(false)}
-                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-50"
+                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-50 sm:shrink-0"
                 >
                   Закрыть
                 </button>
@@ -494,7 +494,7 @@ export default function AppClient({ userName }: { userName: string }) {
                 </div>
               ) : null}
 
-              <div className="mt-5 flex items-center justify-end gap-2">
+              <div className="mt-5 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setFeedbackModalOpen(false)}
@@ -515,15 +515,15 @@ export default function AppClient({ userName }: { userName: string }) {
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <h2 className="text-lg font-semibold text-zinc-900">Рейтинг сотрудников</h2>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:flex xl:items-center">
                 <select
                   value={rankingDays}
                   onChange={(e) => setRankingDays(Number(e.target.value))}
-                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900"
+                  className="min-w-0 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900"
                 >
                   <option value={0}>Все время</option>
                   <option value={7}>Неделя</option>
@@ -533,7 +533,7 @@ export default function AppClient({ userName }: { userName: string }) {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as "avg" | "positive")}
-                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900"
+                  className="min-w-0 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900"
                 >
                   <option value="avg">По средней оценке</option>
                   <option value="positive">По положительным</option>
@@ -541,7 +541,7 @@ export default function AppClient({ userName }: { userName: string }) {
                 <button
                   type="button"
                   onClick={() => setSort((s) => (s === "asc" ? "desc" : "asc"))}
-                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="min-w-0 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
                 >
                   Сортировка: {sort === "asc" ? "↑" : "↓"}
                 </button>
@@ -611,7 +611,7 @@ export default function AppClient({ userName }: { userName: string }) {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-zinc-900">Доска</h2>
@@ -656,7 +656,7 @@ export default function AppClient({ userName }: { userName: string }) {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+        <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
           <h2 className="text-lg font-semibold text-zinc-900">Последние отзывы на тебя</h2>
 
           <div className="mt-4">

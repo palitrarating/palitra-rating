@@ -65,7 +65,7 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
   const [receivedFeedback, setReceivedFeedback] = useState<FeedbackRow[]>([]);
   const [authoredFeedback, setAuthoredFeedback] = useState<FeedbackRow[]>([]);
 
-  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -157,7 +157,7 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
       setPasswordSuccess("Пароль успешно изменен");
       setCurrentPassword("");
       setNewPassword("");
-      setShowPasswordForm(false);
+      setPasswordModalOpen(false);
     } catch {
       setPasswordError("Ошибка сети");
     } finally {
@@ -169,26 +169,39 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
   const s = avg != null ? badgeStyleByScore(avg) : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 p-6 md:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="min-h-screen bg-zinc-50 px-3 py-4 sm:px-4 sm:py-6 md:p-8">
+      <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6">
+        <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-zinc-900">Профиль</h1>
               <p className="mt-1 text-sm text-zinc-500">Сводная статистика и данные</p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Link
                 href="/app"
-                className="inline-flex rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                className="inline-flex justify-center rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
               >
-                Назад
+                На главную
               </Link>
-              <form action="/api/auth/logout" method="post">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPassword("");
+                  setNewPassword("");
+                  setPasswordError(null);
+                  setPasswordSuccess(null);
+                  setPasswordModalOpen(true);
+                }}
+                className="inline-flex justify-center rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+              >
+                Сменить пароль
+              </button>
+              <form action="/api/auth/logout" method="post" className="contents sm:block">
                 <button
                   type="submit"
-                  className="inline-flex rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="inline-flex justify-center rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
                 >
                   Выход
                 </button>
@@ -200,7 +213,7 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
             <select
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 sm:w-auto"
             >
               <option value={0}>Все время</option>
               <option value={7}>Неделя</option>
@@ -214,7 +227,7 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
           ) : !stats ? (
             <div className="mt-4 text-sm text-zinc-500">Нет данных</div>
           ) : (
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-xl border border-zinc-200 bg-white p-4">
                 <div className="text-xs text-zinc-500">Всего отзывов</div>
                 <div className="mt-1 text-lg font-semibold text-zinc-900">{stats.stats.totalFeedbackCount}</div>
@@ -243,85 +256,94 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
           )}
         </div>
 
-        <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-zinc-900">Смена пароля</h2>
-              <p className="mt-1 text-sm text-zinc-500">
-                Если вы забыли пароль, обратитесь к администратору.
-              </p>
-            </div>
-            {!showPasswordForm && (
-              <button
-                onClick={() => setShowPasswordForm(true)}
-                className="inline-flex rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
-              >
-                Сменить пароль
-              </button>
-            )}
-          </div>
+        {passwordModalOpen ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4">
+            <div className="max-h-[calc(100vh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:max-h-[calc(100vh-2rem)] sm:p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="text-lg font-semibold text-zinc-900">Сменить пароль</div>
+                  <div className="mt-1 text-sm text-zinc-500">Если вы забыли пароль, обратитесь к администратору.</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPasswordModalOpen(false);
+                    setCurrentPassword("");
+                    setNewPassword("");
+                    setPasswordError(null);
+                    setPasswordSuccess(null);
+                  }}
+                  className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-50 sm:shrink-0"
+                >
+                  Закрыть
+                </button>
+              </div>
 
-          {showPasswordForm && (
-            <form onSubmit={onChangePassword} className="mt-4 space-y-4">
-              <div>
+              <form onSubmit={onChangePassword} className="mt-4 space-y-4">
                 <label className="block text-sm font-medium text-zinc-700">
                   Текущий пароль
                   <input
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     type="password"
-                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:border-zinc-400"
+                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                     required
                   />
                 </label>
-              </div>
-              <div>
+
                 <label className="block text-sm font-medium text-zinc-700">
                   Новый пароль
                   <input
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     type="password"
-                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:border-zinc-400"
+                    className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-400"
                     required
                     minLength={6}
                   />
                 </label>
-              </div>
-              {passwordError && (
-                <p className="text-sm text-red-600">{passwordError}</p>
-              )}
-              {passwordSuccess && (
-                <p className="text-sm text-green-600">{passwordSuccess}</p>
-              )}
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  className="rounded-xl bg-[#ff4d4d] px-4 py-2 font-medium text-white disabled:opacity-60"
-                >
-                  {passwordLoading ? "Сохраняем..." : "Сохранить"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowPasswordForm(false);
-                    setCurrentPassword("");
-                    setNewPassword("");
-                    setPasswordError(null);
-                    setPasswordSuccess(null);
-                  }}
-                  className="rounded-xl border border-zinc-200 bg-white px-4 py-2 font-medium text-zinc-800 hover:bg-zinc-50"
-                >
-                  Отмена
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+                {passwordError ? (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    {passwordError}
+                  </div>
+                ) : null}
+
+                {passwordSuccess ? (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                    {passwordSuccess}
+                  </div>
+                ) : null}
+
+                <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPasswordModalOpen(false);
+                      setCurrentPassword("");
+                      setNewPassword("");
+                      setPasswordError(null);
+                      setPasswordSuccess(null);
+                    }}
+                    className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                  >
+                    Отмена
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={passwordLoading}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {passwordLoading ? "Сохраняем..." : "Сохранить"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
             <h2 className="text-lg font-semibold text-zinc-900">Отзывы на меня</h2>
 
             {loading ? (
@@ -358,7 +380,7 @@ export default function ProfileClient({ initialName }: { initialName: string }) 
             )}
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-6">
             <h2 className="text-lg font-semibold text-zinc-900">Отзывы от меня</h2>
 
             {loading ? (

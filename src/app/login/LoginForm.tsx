@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function LoginForm({ next }: { next: string }) {
@@ -14,8 +14,33 @@ export default function LoginForm({ next }: { next: string }) {
   const [regLastName, setRegLastName] = useState("");
   const [regFirstName, setRegFirstName] = useState("");
   const [regMiddleName, setRegMiddleName] = useState("");
-  const [regRole, setRegRole] = useState<"employee" | "director">("employee");
+  const [regRoleOption, setRegRoleOption] = useState("");
+  const [positions, setPositions] = useState<Array<{ id: string; name: string }>>([]);
   const [regSuccess, setRegSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRegistrationOptions() {
+      try {
+        const res = await fetch("/api/auth/registration-options", { cache: "no-store" });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || cancelled) return;
+
+        const nextPositions = (json?.positions ?? []) as Array<{ id: string; name: string }>;
+        setPositions(nextPositions);
+        setRegRoleOption((current) => current || (nextPositions[0]?.id ?? "director"));
+      } catch {
+        if (!cancelled) setRegRoleOption((current) => current || "director");
+      }
+    }
+
+    loadRegistrationOptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function roleToHome(role: string | null) {
     if (role === "director") return "/director";
@@ -58,6 +83,7 @@ export default function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     setError(null);
     setRegSuccess(null);
+    const isDirector = regRoleOption === "director";
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -69,7 +95,8 @@ export default function LoginForm({ next }: { next: string }) {
           lastName: regLastName,
           firstName: regFirstName,
           middleName: regMiddleName || null,
-          role: regRole,
+          role: isDirector ? "director" : "employee",
+          positionId: isDirector ? undefined : regRoleOption,
         }),
       });
 
@@ -140,18 +167,23 @@ export default function LoginForm({ next }: { next: string }) {
             <label className="mt-4 block text-sm font-medium text-zinc-700">
               Роль
               <select
-                value={regRole}
-                onChange={(e) => setRegRole(e.target.value as "employee" | "director")}
+                value={regRoleOption}
+                onChange={(e) => setRegRoleOption(e.target.value)}
                 className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:border-zinc-400"
+                required
               >
-                <option value="employee">Сотрудник</option>
+                {positions.map((position) => (
+                  <option key={position.id} value={position.id}>
+                    Сотрудник — {position.name}
+                  </option>
+                ))}
                 <option value="director">Директор</option>
               </select>
             </label>
           </>
         )}
 
-        <label className={isRegister ? "mt-4" : "mt-6"} block text-sm font-medium text-zinc-700">
+        <label className={`block text-sm font-medium text-zinc-700 ${isRegister ? "mt-4" : "mt-6"}`}>
           Логин
           <input
             value={login}

@@ -13,9 +13,24 @@ export type AuditActionType =
   | "quick_reply_update"
   | "quick_reply_delete"
   | "feedback_delete"
-  | "feedback_update";
+  | "feedback_update"
+  | "board_post_create"
+  | "board_post_delete"
+  | "board_category_create"
+  | "board_category_update"
+  | "board_category_delete"
+  | "registration_approve"
+  | "registration_reject"
+  | "password_change_by_admin";
 
-export type AuditEntityType = "user" | "position" | "quick_reply" | "feedback";
+export type AuditEntityType =
+  | "user"
+  | "position"
+  | "quick_reply"
+  | "feedback"
+  | "board_post"
+  | "board_category"
+  | "registration_request";
 
 export function writeAuditLog(input: {
   actorUserId: string;

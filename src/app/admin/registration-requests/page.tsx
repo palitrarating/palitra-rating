@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import RegistrationRequestsClient from "./RegistrationRequestsClient";
+
 export default function RegistrationRequestsPage() {
   return (
     <div className="min-h-screen bg-zinc-50 p-6 md:p-8">

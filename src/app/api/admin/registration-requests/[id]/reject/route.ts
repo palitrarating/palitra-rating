@@ -5,12 +5,12 @@ import { db } from "@/lib/db";
 import { forbiddenJson, unauthorizedJson } from "@/lib/permissions";
 import { writeAuditLog } from "@/lib/audit";
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiRole(["admin"]);
   if (!auth) return unauthorizedJson();
   if (auth === "forbidden") return forbiddenJson();
 
-  const requestId = params.id;
+  const { id: requestId } = await params;
 
   const request = db.prepare(`
     SELECT id, login, role
