@@ -151,7 +151,7 @@ export default function LoginForm({ next }: { next: string }) {
           </>
         )}
 
-        <label className={isRegister ? "mt-4" : "mt-6"} block text-sm font-medium text-zinc-700">
+        <label className={isRegister ? "mt-4" : "mt-6"} block text-sm font-medium text-zinc-700"}>
           Логин
           <input
             value={login}
