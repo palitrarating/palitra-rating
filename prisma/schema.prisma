@@ -1,0 +1,160 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum AppRole {
+  employee
+  admin
+  director
+}
+
+enum RequestStatus {
+  open
+  closed
+}
+
+enum WorkRole {
+  manager
+  design
+  print
+  install
+  other
+}
+
+enum QuickTagKind {
+  reason
+  department
+  highlight
+}
+
+model User {
+  id           String  @id @default(cuid())
+  name         String
+  role         AppRole @default(employee)
+
+  login        String? @unique
+  passwordHash String?
+  pinHash      String?
+  qrToken      String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants RequestParticipant[]
+  ratings      Rating[]
+  sessions     Session[]
+}
+
+model Session {
+  id String @id
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Request {
+  id     String @id @default(cuid())
+  number Int    @unique
+  title  String
+
+  dueAt    DateTime
+  status   RequestStatus @default(open)
+  closedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants RequestParticipant[]
+  ratings      Rating[]
+}
+
+model RequestParticipant {
+  id String @id @default(cuid())
+
+  requestId String
+  userId    String
+  workRole  WorkRole
+
+  createdAt DateTime @default(now())
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, userId])
+  @@index([userId])
+  @@index([requestId])
+}
+
+model Rating {
+  id String @id @default(cuid())
+
+  requestId String
+  userId    String
+
+  stars Int
+
+  quickTagId String?
+  comment    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quickTag QuickTag? @relation(fields: [quickTagId], references: [id], onDelete: SetNull)
+
+  highlights RatingHighlight[]
+
+  @@unique([requestId, userId])
+  @@index([userId])
+  @@index([requestId])
+}
+
+model QuickTag {
+  id String @id @default(cuid())
+
+  kind     QuickTagKind
+  workRole WorkRole
+
+  label String
+  emoji String?
+
+  sortOrder Int @default(0)
+  active    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ratingsAsReason Rating[]
+  ratingsAsHighlight RatingHighlight[]
+
+  @@index([kind, workRole])
+}
+
+model RatingHighlight {
+  ratingId   String
+  quickTagId String
+
+  createdAt DateTime @default(now())
+
+  rating   Rating   @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  quickTag QuickTag @relation(fields: [quickTagId], references: [id], onDelete: Cascade)
+
+  @@id([ratingId, quickTagId])
+  @@index([quickTagId])
+}
